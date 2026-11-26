@@ -10,8 +10,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inspect repository structure
+      - name: Inspect Xcode targets and schemes
         run: |
           ls -la
-          ls -la scripts || true
-          xcodebuild -list || true
+          xcodebuild -list
