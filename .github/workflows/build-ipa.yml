@@ -9,8 +9,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Find project files
+      - name: Inspect iOS packaging setup
         run: |
-          ls -la
-          find . -maxdepth 4 \( -name "Package.swift" -o -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "*.sh" \)
+          ls -la packaging/ios
+          cat Makefile
+          xcodebuild -project packaging/ios/LocalWave.xcodeproj -list
