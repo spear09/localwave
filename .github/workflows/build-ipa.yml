@@ -10,7 +10,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inspect Xcode targets and schemes
+      - name: Find project files
         run: |
           ls -la
-          xcodebuild -list
+          find . -maxdepth 4 \( -name "Package.swift" -o -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "*.sh" \)
