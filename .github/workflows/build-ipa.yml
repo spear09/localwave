@@ -10,18 +10,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select latest Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
-
-      - name: Build unsigned IPA
-        run: bash scripts/build-unsigned-ipa.sh "$RUNNER_TEMP/ipa-out"
-
-      - name: List generated outputs
-        run: ls -la "$RUNNER_TEMP/ipa-out" || true
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: localwave-build-output
-          path: ${{ runner.temp }}/ipa-out/**/*
-          if-no-files-found: warn
+      - name: Inspect repository structure
+        run: |
+          ls -la
+          ls -la scripts || true
+          xcodebuild -list || true
