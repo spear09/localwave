@@ -12,8 +12,41 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Inspect iOS packaging setup
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Inspect ios.py options
         run: |
-          ls -la packaging/ios
-          cat Makefile
-          xcodebuild -project packaging/ios/LocalWave.xcodeproj -list
+          python3 packaging/ios.py --help || true
+          cat packaging/ios.py
+
+      - name: Build iOS release
+        run: |
+          make ios-build PROFILE=release || xcodebuild \
+            -project packaging/ios/LocalWave.xcodeproj \
+            -scheme LocalWave \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find target "$RUNNER_TEMP/DerivedData" -name "LocalWave.app" -path "*iphoneos*" 2>/dev/null | head -n 1)
+          echo "Found app: $APP_PATH"
+          test -n "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa-out/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa-out/Payload/"
+          cd "$RUNNER_TEMP/ipa-out"
+          zip -qry LocalWave-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalWave-unsigned-ipa
+          path: ${{ runner.temp }}/ipa-out/LocalWave-unsigned.ipa
